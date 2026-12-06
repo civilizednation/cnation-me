@@ -1,5 +1,7 @@
 # cnation Music Editor
 
+사이트: https://civilizednation.github.io/cnation-me/
+
 MP3/WAV 파일에 피치, 템포, EQ, 리버브, 스테레오 폭을 적용하고 **44.1kHz 스테레오 MP3 128kbps**로 내보내는 브라우저 편집기입니다. 처리는 모두 브라우저 안에서 일어나고 파일은 서버로 올라가지 않습니다.
 
 ## 기능
@@ -20,6 +22,7 @@ index.html        화면
 style.css         스타일 (라이트/다크 모드)
 js/app.js         파일 읽기, Web Audio 이펙트 렌더링, UI
 js/worker.js      피치·템포(WSOLA)와 MP3 인코딩 (Web Worker)
+icons/, favicon.ico, manifest.webmanifest  앱 아이콘
 vendor/lame.min.js  lamejs 1.2.1 MP3 인코더 (LGPL, vendor/LAMEJS-LICENSE)
 ```
 
@@ -32,7 +35,10 @@ python3 -m http.server 8000
 # 또는 npx serve .
 ```
 
-## Vercel 배포
+## 배포
+`main` 브랜치에 푸시하면 GitHub Pages(Settings → Pages, `main` / root)로 자동 배포됩니다.
+
+### Vercel로 배포하려면
 1. 이 폴더를 GitHub 저장소에 푸시합니다.
 2. Vercel에서 **New Project → 저장소 선택**, Framework Preset은 **Other**, Build Command와 Output Directory는 비워 둡니다.
 3. Deploy를 누르면 끝입니다. (CLI: `npx vercel --prod`)
