@@ -32,13 +32,9 @@
     <audio id="srcAudio" controls></audio>
 
     <div class="presets" aria-label="프리셋">
-      <span>프리셋</span>
-      <button data-preset="warm">따뜻하게</button>
-      <button data-preset="bright">선명하게</button>
-      <button data-preset="wide">넓은 스테레오</button>
-      <button data-preset="hall">홀 리버브</button>
-      <button data-preset="lofi">로파이</button>
-      <button data-preset="reset" class="ghost">초기화</button>
+      <h2>프리셋</h2>
+      <div id="presetList"></div>
+      <p id="presetDesc" class="pdesc" aria-live="polite" hidden></p>
     </div>
   </section>
 
@@ -64,8 +60,17 @@
       <legend>출력</legend>
       <div class="ctl"><label for="gain">볼륨</label><input id="gain" type="range" min="-12" max="12" step="0.5" value="0"><output id="gainVal"></output></div>
       <label class="check"><input id="normalize" type="checkbox" checked> 피크 노멀라이즈 (−0.2 dBFS)</label>
+      <div class="ctl seg-row"><span class="lbl" id="kbpsLbl">MP3 음질</span>
+        <div class="seg" role="radiogroup" aria-labelledby="kbpsLbl">
+          <label><input type="radio" name="kbps" value="64"><span>64k</span></label>
+          <label><input type="radio" name="kbps" value="128" checked><span>128k</span></label>
+          <label><input type="radio" name="kbps" value="192"><span>192k</span></label>
+          <label><input type="radio" name="kbps" value="256"><span>256k</span></label>
+        </div>
+      </div>
+      <p class="hint kbps-hint">64k 음성·미리듣기용 · 128k 일반 공유용 · 192k 고음질 · 256k 최고 음질 (파일이 커집니다)</p>
     </fieldset>
-    <p class="hint">슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 항상 44.1kHz 스테레오 MP3 128kbps입니다.</p>
+    <p class="hint">슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 44.1kHz 스테레오 MP3이며, 변환 뒤 음질만 바꾸면 바로 다시 인코딩합니다.</p>
     <button id="run" class="run" disabled>변환하기</button>
     <div class="progress"><div id="bar"></div></div>
     <p id="status" class="status" role="status">파일을 선택하세요.</p>

@@ -31,8 +31,14 @@ h2{font-size:20px;margin:0 0 12px}
 audio{width:100%;height:44px;display:none}.loaded .src audio,.result.ready audio{display:block}
 .src .wave{display:none}.loaded .src .wave{display:block}
 
-.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
-.presets span{font-size:13px;color:var(--soft);margin-right:4px}
+.presets{margin-top:18px}
+.presets h2{font-size:15px;margin:0 0 8px}
+.pgroup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.pgroup span{flex:0 0 100%;font-size:13px;color:var(--soft);margin-top:4px}
+.presets button[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700}
+.pdesc{margin:10px 0 0;padding:12px 14px;background:var(--bg);border-radius:10px;font-size:14px;line-height:1.55;border-left:4px solid var(--acc)}
+.pdesc strong{display:block;margin-bottom:2px}
+.pdesc em{font-style:normal;color:var(--soft)}
 button{font:inherit;color:inherit}
 .presets button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
 .presets button:hover{border-color:var(--ink)}
@@ -46,6 +52,16 @@ legend{font-weight:700;font-size:14px;margin-bottom:4px}
 input[type=range]{width:100%;height:32px;accent-color:var(--ink);cursor:pointer;margin:0}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--ink)}
+.seg-row{grid-template-columns:6.5em minmax(0,1fr)}
+.lbl{font-size:14px;color:var(--soft)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:40px;font-size:14px;font-variant-numeric:tabular-nums;border-left:1px solid var(--line)}
+.seg label:first-child span{border-left:0}
+.seg input:checked+span{background:var(--ink);color:var(--bg);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-3px}
+.kbps-hint{margin-top:6px}
 .hint{font-size:13px;color:var(--soft);margin:4px 0 14px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
@@ -71,5 +87,5 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink);cursor:pointer;
 .foot a{color:inherit}
 
 @media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.result{grid-column:1/-1}}
-@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:5.6em minmax(0,1fr) 4.8em}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:5.6em minmax(0,1fr) 4.8em}.seg-row{grid-template-columns:5.6em minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#bar,.drop{transition:none}}

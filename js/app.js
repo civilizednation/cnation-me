@@ -1,6 +1,6 @@
 {
 const SR = 44100;       // 출력 샘플레이트 (MP3 표준)
-const KBPS = 128;       // 출력 비트레이트
+const BITRATES = [64, 128, 192, 256]; // 선택 가능한 MP3 비트레이트(kbps)
 
 const $ = (id) => document.getElementById(id);
 const PARAMS = [
@@ -17,14 +17,30 @@ const PARAMS = [
 ];
 function db(v) { v = +v; return (v > 0 ? '+' : '') + v.toFixed(1) + ' dB'; }
 
-const PRESETS = {
-  reset: {},
-  warm: { low: 3, mid: -1, high: -2, reverbMix: 12, reverbSize: 1.4 },
-  bright: { low: -1, mid: 0.5, high: 4, width: 115 },
-  wide: { width: 150, reverbMix: 10, reverbSize: 1.8 },
-  hall: { reverbMix: 35, reverbSize: 3.5, high: -1 },
-  lofi: { low: 2, high: -9, width: 70, tempo: 92, pitch: -1 },
-};
+// 프리셋: [id, 이름, 분류, 설명, 값]  (지정하지 않은 값은 기본값)
+const PRESETS = [
+  ['warm', '따뜻하게', '톤', '저음을 살짝 올리고 고음의 날카로움을 줄입니다. 짧은 잔향으로 부드럽고 포근한 느낌을 줍니다.', { low: 3, mid: -1, high: -2, reverbMix: 12, reverbSize: 1.4 }],
+  ['bright', '선명하게', '톤', '고음을 올려 소리를 또렷하고 반짝이게 만듭니다. 답답하게 녹음된 데모에 잘 맞습니다.', { low: -1, mid: 0.5, high: 4, width: 115 }],
+  ['vocal', '보컬 강조', '톤', '목소리가 몰려 있는 중음대를 올리고 저음을 정리해 가사가 잘 들리게 합니다.', { low: -1.5, mid: 3, high: 1.5, reverbMix: 8, reverbSize: 1.2 }],
+  ['bass', '저음 부스트', '톤', '킥과 베이스를 두껍게 키웁니다. 클리핑을 막기 위해 전체 볼륨을 조금 낮춥니다.', { low: 6, mid: -1, gain: -2 }],
+  ['acoustic', '어쿠스틱', '톤', '기타·피아노 같은 생악기를 자연스럽게. 고음을 살짝 열고 작은 공간감을 더합니다.', { low: -1, high: 1.5, reverbMix: 12, reverbSize: 1.2, width: 110 }],
+  ['voice', '음성 · 팟캐스트', '톤', '말소리용. 저음 웅웅거림을 줄이고 발음을 또렷하게 하며, 모노로 만들어 이어폰 한쪽으로도 잘 들립니다.', { low: -3, mid: 2, high: 1, width: 0 }],
+  ['wide', '넓은 스테레오', '공간', '좌우 폭을 넓히고 은은한 잔향을 더해 소리가 크게 펼쳐지게 합니다. 이어폰에서 효과가 큽니다.', { width: 150, reverbMix: 10, reverbSize: 1.8 }],
+  ['room', '작은 방', '공간', '짧은 잔향으로 작은 연습실에서 연주하는 듯한 가까운 느낌을 줍니다.', { reverbMix: 18, reverbSize: 0.8 }],
+  ['hall', '홀 리버브', '공간', '콘서트홀처럼 길고 풍성한 잔향을 더합니다. 발라드나 피아노곡에 어울립니다.', { reverbMix: 35, reverbSize: 3.5, high: -1 }],
+  ['cathedral', '대성당', '공간', '아주 긴 잔향과 넓은 스테레오로 웅장한 공간을 만듭니다. 합창·앰비언트에 어울립니다.', { reverbMix: 50, reverbSize: 5.5, high: -2, width: 130 }],
+  ['mono', '모노 변환', '공간', '좌우 채널을 하나로 합칩니다. 휴대폰 스피커나 블루투스 스피커 한 대로 들을 때 확인용으로 좋습니다.', { width: 0 }],
+  ['lofi', '로파이', '스타일', '고음을 깎고 폭을 좁히고 살짝 느리게 해서 낡은 테이프 같은 질감을 냅니다.', { low: 2, high: -9, width: 70, tempo: 92, pitch: -1 }],
+  ['dreamy', '몽환적', '스타일', '긴 잔향과 넓은 폭, 부드러운 고음으로 꿈결 같은 분위기를 만듭니다.', { reverbMix: 45, reverbSize: 4.5, high: -3, width: 160 }],
+  ['slowed', '슬로우 + 리버브', '스타일', '템포와 키를 낮추고 큰 잔향을 더하는 감성적인 편곡 스타일입니다.', { tempo: 85, pitch: -2, reverbMix: 40, reverbSize: 4, low: 2 }],
+  ['spedup', '스피드 업', '스타일', '템포와 키를 함께 올려 밝고 경쾌하게 만듭니다. 쇼츠·릴스 배경음에 많이 쓰는 스타일입니다.', { tempo: 125, pitch: 3, high: 1 }],
+  ['radio', '라디오 · 전화기', '스타일', '저음과 고음을 크게 잘라 옛날 라디오나 전화 속 소리처럼 만듭니다. 인트로·브릿지 연출용입니다.', { low: -12, mid: 6, high: -12, width: 0, gain: -2 }],
+  ['keydown', '키 낮추기 (−2)', '키 · 속도', '노래 연습용. 속도는 그대로 두고 키만 두 반음 낮춥니다.', { pitch: -2 }],
+  ['keyup', '키 올리기 (+2)', '키 · 속도', '속도는 그대로 두고 키만 두 반음 올립니다.', { pitch: 2 }],
+  ['practice', '연습용 느리게', '키 · 속도', '키는 그대로 두고 75% 속도로 느리게 합니다. 어려운 구간을 따라 치거나 부를 때 좋습니다.', { tempo: 75 }],
+  ['reset', '초기화', '', '모든 값을 기본값으로 되돌립니다.', {}],
+];
+const PRESET_GROUPS = ['톤', '공간', '스타일', '키 · 속도'];
 
 let source = null;      // { buffer: AudioBuffer, name }
 let outUrl = null, srcUrl = null;
@@ -43,7 +59,7 @@ window.addEventListener('resize', () => {
 for (const [id, , fmt] of PARAMS) {
   const el = $(id), out = $(id + 'Val');
   const show = () => (out.textContent = fmt(el.value));
-  el.addEventListener('input', () => { show(); markStale(); save(); });
+  el.addEventListener('input', () => { show(); markStale(); save(); if (activePreset) customized(); });
   el.addEventListener('dblclick', () => { el.value = PARAMS.find((p) => p[0] === id)[1]; show(); markStale(); save(); });
   show();
 }
@@ -51,6 +67,7 @@ function values() {
   const o = {};
   for (const [id] of PARAMS) o[id] = parseFloat($(id).value);
   o.normalize = $('normalize').checked;
+  o.kbps = kbps();
   return o;
 }
 function setValues(v) {
@@ -60,16 +77,46 @@ function setValues(v) {
   }
   markStale(); save();
 }
+function kbps() { const r = document.querySelector('input[name=kbps]:checked'); return r ? +r.value : 128; }
 function save() { try { localStorage.setItem('afx-params', JSON.stringify(values())); } catch {} }
 try {
   const saved = JSON.parse(localStorage.getItem('afx-params') || 'null');
-  if (saved) { setValues(saved); $('normalize').checked = saved.normalize !== false; }
+  if (saved) {
+    setValues(saved); $('normalize').checked = saved.normalize !== false;
+    if (BITRATES.includes(saved.kbps)) document.querySelector(`input[name=kbps][value="${saved.kbps}"]`).checked = true;
+  }
 } catch {}
 $('normalize').addEventListener('change', () => { markStale(); save(); });
 
-document.querySelectorAll('[data-preset]').forEach((b) =>
-  b.addEventListener('click', () => setValues(PRESETS[b.dataset.preset])));
+/* ---------- 프리셋 ---------- */
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const btn = (p) => `<button type="button" data-preset="${p[0]}" aria-pressed="false"${p[0] === 'reset' ? ' class="ghost"' : ''}>${esc(p[1])}</button>`;
+$('presetList').innerHTML = PRESET_GROUPS.map((g) =>
+  `<div class="pgroup"><span>${esc(g)}</span>${PRESETS.filter((p) => p[2] === g).map(btn).join('')}</div>`).join('') +
+  `<div class="pgroup">${btn(PRESETS.find((p) => p[0] === 'reset'))}</div>`;
+let activePreset = null;
+function showPreset(id) {
+  activePreset = id;
+  const p = PRESETS.find((x) => x[0] === id);
+  document.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === id && id !== 'reset')));
+  const d = $('presetDesc');
+  if (p && id !== 'reset') { d.innerHTML = `<strong>${esc(p[1])}</strong> ${esc(p[3])}`; d.hidden = false; }
+  else { d.hidden = true; }
+  try { localStorage.setItem('afx-preset', id || ''); } catch {}
+}
+$('presetList').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-preset]');
+  if (!b) return;
+  const p = PRESETS.find((x) => x[0] === b.dataset.preset);
+  setValues(p[4]);
+  showPreset(p[0]);
+});
+try { const ap = localStorage.getItem('afx-preset'); if (ap) showPreset(ap); } catch {}
 
+function customized() {
+  const d = $('presetDesc');
+  if (!d.hidden && !d.querySelector('em')) d.insertAdjacentHTML('beforeend', ' <em>(값을 직접 바꿨습니다)</em>');
+}
 function markStale() {
   if (outUrl) $('result').classList.add('stale');
 }
@@ -152,21 +199,13 @@ async function run() {
       for (const c of chans) for (let i = 0; i < c.length; i++) c[i] *= g;
     }
 
-    // 5) MP3 128kbps 인코딩 (Worker)
-    status('MP3(128kbps)로 인코딩 중…');
-    const copy = chans.map((c) => c.slice());
-    const { blob } = await work({ type: 'encode', channels: copy, sampleRate: SR, kbps: KBPS }, copy.map((c) => c.buffer));
-
-    if (outUrl) URL.revokeObjectURL(outUrl);
-    outUrl = URL.createObjectURL(blob);
-    $('outAudio').src = outUrl;
-    const fname = `${source.name}_edit.mp3`;
-    const a = $('download'); a.href = outUrl; a.download = fname;
-    $('outMeta').textContent = `${fname} · ${fmtTime(chans[0].length / SR)} · ${(blob.size / 1048576).toFixed(2)} MB · 128 kbps`;
-    $('result').classList.add('ready'); $('result').classList.remove('stale');
-    waves.out = rendered; drawWave($('outWave'), rendered);
+    // 5) MP3 인코딩 (Worker)
+    last = { chans, rendered };
+    await encode();
     progress('done', 1);
     status(`완료 (${((performance.now() - t0) / 1000).toFixed(1)}초). 미리 듣고 저장하세요.`);
+    $('result').classList.add('ready'); $('result').classList.remove('stale');
+    waves.out = rendered; drawWave($('outWave'), rendered);
   } catch (err) {
     console.error(err);
     status('처리 중 오류: ' + err.message, true);
@@ -174,6 +213,29 @@ async function run() {
     busy = false; $('run').disabled = false;
   }
 }
+
+let last = null; // 마지막 렌더 결과 (음질만 바꿀 때 재사용)
+async function encode() {
+  const rate = kbps();
+  status(`MP3(${rate}kbps)로 인코딩 중…`);
+  const copy = last.chans.map((c) => c.slice());
+  const { blob } = await work({ type: 'encode', channels: copy, sampleRate: SR, kbps: rate }, copy.map((c) => c.buffer));
+  if (outUrl) URL.revokeObjectURL(outUrl);
+  outUrl = URL.createObjectURL(blob);
+  $('outAudio').src = outUrl;
+  const fname = `${source.name}_edit_${rate}k.mp3`;
+  const a = $('download'); a.href = outUrl; a.download = fname;
+  $('download').textContent = `MP3 저장 (${rate}kbps)`;
+  $('outMeta').textContent = `${fname} · ${fmtTime(last.chans[0].length / SR)} · ${(blob.size / 1048576).toFixed(2)} MB · ${rate} kbps`;
+}
+document.querySelectorAll('input[name=kbps]').forEach((r) => r.addEventListener('change', async () => {
+  save();
+  if (!last || busy || $('result').classList.contains('stale')) return;
+  busy = true; $('run').disabled = true;
+  try { await encode(); progress('done', 1); status(`${kbps()}kbps로 다시 인코딩했습니다.`); }
+  catch (err) { status('인코딩 오류: ' + err.message, true); }
+  finally { busy = false; $('run').disabled = false; }
+}));
 
 async function toStereo44k(buf) {
   const len = Math.ceil(buf.duration * SR);
@@ -251,7 +313,7 @@ function progress(stage, f) {
   const [a, b] = STAGES[stage] || [0, 1];
   $('bar').style.width = ((a + (b - a) * f) * 100).toFixed(1) + '%';
   if (stage === 'stretch') status(`피치·템포 처리 중… ${Math.round(f * 100)}%`);
-  if (stage === 'encode') status(`MP3(128kbps)로 인코딩 중… ${Math.round(f * 100)}%`);
+  if (stage === 'encode') status(`MP3(${kbps()}kbps)로 인코딩 중… ${Math.round(f * 100)}%`);
 }
 function fmtTime(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
