@@ -1,0 +1,75 @@
+/*
+VOICE: 조용하고 정확한 스튜디오 장비
+IDEA: 녹음실 아웃보드 랙 — 회색 패널 위의 노브와 레벨 미터
+PICTURE: 실제 파형(원본/결과)이 화면의 중심
+COLOUR/TYPE: 흰 바탕, 콘크리트 회색 패널, 검정 잉크, 신호 노랑 하나 / Hanken Grotesk + Noto Sans KR
+LAYOUT: 왼쪽 소스, 가운데 컨트롤, 오른쪽 결과 → 좁으면 세로로
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#161615);--panel:light-dark(#ecece8,#232322);--line:light-dark(#d2d2cc,#3a3a37);
+  --ink:light-dark(#121211,#efefe9);--soft:light-dark(#5d5d58,#a9a9a2);--acc:#ffe600;--accInk:#121211;
+  --wave:light-dark(#4b4b46,#bdbdb5);--err:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{padding-bottom:8px;max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+.lede{margin:0;color:var(--soft);max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:1320px;margin:0 auto;align-items:start}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:22px 16px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over,.drop:focus-within{border-color:var(--ink)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop strong{display:block;font-size:16px}.drop small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+.drop .change{text-decoration:underline}
+.drop-full{display:none}.loaded .drop-full{display:block}.loaded .drop-empty{display:none}
+.wave{display:block;width:100%;height:120px;margin:14px 0 10px;color:var(--wave);background:var(--bg);border-radius:8px}
+.wave.out{color:var(--ink)}
+audio{width:100%;height:44px;display:none}.loaded .src audio,.result.ready audio{display:block}
+.src .wave{display:none}.loaded .src .wave{display:block}
+
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.presets span{font-size:13px;color:var(--soft);margin-right:4px}
+button{font:inherit;color:inherit}
+.presets button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.presets button:hover{border-color:var(--ink)}
+.presets .ghost{background:transparent}
+
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:700;font-size:14px;margin-bottom:4px}
+.ctl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.2em;align-items:center;gap:10px;min-height:40px}
+.ctl label{font-size:14px;color:var(--soft)}
+.ctl output{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink);cursor:pointer;margin:0}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--ink)}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+.run{width:100%;min-height:52px;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:17px;cursor:pointer}
+.run:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:6px;background:var(--line);border-radius:3px;margin-top:12px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--ink);transition:width .2s}
+.status{font-size:14px;color:var(--soft);margin:8px 0 0;min-height:1.5em}
+.status.err{color:var(--err)}
+
+.result{opacity:.55}
+.result.ready{opacity:1}
+.result .wave.out,.result .download,.result .meta{display:none}
+.result.ready .wave.out,.result.ready .meta{display:block}
+.result.ready .download{display:flex}
+.stale-note{display:none;font-size:13px;background:var(--acc);color:var(--accInk);padding:6px 10px;border-radius:6px;margin:0 0 8px}
+.result.ready.stale .stale-note{display:block}
+.meta{font-size:13px;color:var(--soft);margin:10px 0;overflow-wrap:anywhere}
+.download{align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.result:not(.ready)::after{content:"변환을 마치면 여기서 미리 듣고 저장할 수 있습니다.";display:block;font-size:14px;color:var(--soft)}
+
+.foot{max-width:1320px;margin:0 auto;font-size:13px;color:var(--soft)}
+.foot a{color:inherit}
+
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.result{grid-column:1/-1}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:5.6em minmax(0,1fr) 4.8em}}
+@media(prefers-reduced-motion:reduce){#bar,.drop{transition:none}}

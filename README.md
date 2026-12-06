@@ -1,2 +1,41 @@
-# cnation-me
-cnation Music Editor
+# cnation Music Editor
+
+MP3/WAV 파일에 피치, 템포, EQ, 리버브, 스테레오 폭을 적용하고 **44.1kHz 스테레오 MP3 128kbps**로 내보내는 브라우저 편집기입니다. 처리는 모두 브라우저 안에서 일어나고 파일은 서버로 올라가지 않습니다.
+
+## 기능
+| 항목 | 범위 | 구현 |
+|---|---|---|
+| 피치 | −12 ~ +12 반음 | WSOLA 타임스트레치 + Catmull-Rom 리샘플 (길이 유지) |
+| 템포 | 50 ~ 150% | WSOLA (음정 유지) |
+| EQ | 저 120Hz / 중 1kHz / 고 8kHz, ±12dB | Web Audio BiquadFilter |
+| 스테레오 폭 | 0 ~ 200% | Mid/Side 매트릭스 |
+| 리버브 | 양 0~80%, 길이 0.3~6초 | 생성한 임펄스 응답 + ConvolverNode |
+| 출력 | 볼륨 ±12dB, 피크 노멀라이즈 | −0.2 dBFS, 클리핑 방지 |
+
+프리셋(따뜻하게, 선명하게, 넓은 스테레오, 홀 리버브, 로파이)을 제공하고, 마지막 설정은 브라우저에 저장됩니다.
+
+## 구조
+```
+index.html        화면
+style.css         스타일 (라이트/다크 모드)
+js/app.js         파일 읽기, Web Audio 이펙트 렌더링, UI
+js/worker.js      피치·템포(WSOLA)와 MP3 인코딩 (Web Worker)
+vendor/lame.min.js  lamejs 1.2.1 MP3 인코더 (LGPL, vendor/LAMEJS-LICENSE)
+```
+
+빌드 과정이 없는 정적 사이트입니다.
+
+## 로컬 실행
+Web Worker 때문에 `file://`로는 열리지 않습니다. 간단한 서버로 여세요.
+```bash
+python3 -m http.server 8000
+# 또는 npx serve .
+```
+
+## Vercel 배포
+1. 이 폴더를 GitHub 저장소에 푸시합니다.
+2. Vercel에서 **New Project → 저장소 선택**, Framework Preset은 **Other**, Build Command와 Output Directory는 비워 둡니다.
+3. Deploy를 누르면 끝입니다. (CLI: `npx vercel --prod`)
+
+## 사용 범위
+본인 저작물이나 사용 권리가 있는 음원을 창작 목적으로 편집하는 도구입니다.

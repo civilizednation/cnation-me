@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cnation Music Editor</title>
+<meta name="description" content="MP3/WAV에 피치, 템포, EQ, 리버브, 스테레오 폭을 적용하고 128kbps MP3로 내보내는 브라우저 오디오 편집기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <h1>cnation Music Editor</h1>
+  <p class="lede">직접 만든 녹음이나 데모를 브라우저에서 바로 다듬습니다. 파일은 서버로 올라가지 않고 이 기기 안에서만 처리됩니다.</p>
+</header>
+
+<main class="band grid">
+  <section class="panel src">
+    <label id="drop" class="drop" for="file">
+      <input id="file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav">
+      <span class="drop-empty"><strong>MP3 · WAV 파일을 끌어다 놓거나 눌러서 선택</strong><small>본인 저작물이나 사용 권리가 있는 음원만 사용하세요.</small></span>
+      <span class="drop-full"><strong id="fileName"></strong><small id="fileMeta"></small><small class="change">다른 파일 선택</small></span>
+    </label>
+    <canvas id="srcWave" class="wave"></canvas>
+    <audio id="srcAudio" controls></audio>
+
+    <div class="presets" aria-label="프리셋">
+      <span>프리셋</span>
+      <button data-preset="warm">따뜻하게</button>
+      <button data-preset="bright">선명하게</button>
+      <button data-preset="wide">넓은 스테레오</button>
+      <button data-preset="hall">홀 리버브</button>
+      <button data-preset="lofi">로파이</button>
+      <button data-preset="reset" class="ghost">초기화</button>
+    </div>
+  </section>
+
+  <section class="panel controls">
+    <fieldset>
+      <legend>피치 · 템포</legend>
+      <div class="ctl"><label for="pitch">피치</label><input id="pitch" type="range" min="-12" max="12" step="1" value="0"><output id="pitchVal"></output></div>
+      <div class="ctl"><label for="tempo">템포</label><input id="tempo" type="range" min="50" max="150" step="1" value="100"><output id="tempoVal"></output></div>
+    </fieldset>
+    <fieldset>
+      <legend>EQ</legend>
+      <div class="ctl"><label for="low">저음 120Hz</label><input id="low" type="range" min="-12" max="12" step="0.5" value="0"><output id="lowVal"></output></div>
+      <div class="ctl"><label for="mid">중음 1kHz</label><input id="mid" type="range" min="-12" max="12" step="0.5" value="0"><output id="midVal"></output></div>
+      <div class="ctl"><label for="high">고음 8kHz</label><input id="high" type="range" min="-12" max="12" step="0.5" value="0"><output id="highVal"></output></div>
+    </fieldset>
+    <fieldset>
+      <legend>공간</legend>
+      <div class="ctl"><label for="width">스테레오 폭</label><input id="width" type="range" min="0" max="200" step="5" value="100"><output id="widthVal"></output></div>
+      <div class="ctl"><label for="reverbMix">리버브 양</label><input id="reverbMix" type="range" min="0" max="80" step="1" value="0"><output id="reverbMixVal"></output></div>
+      <div class="ctl"><label for="reverbSize">리버브 길이</label><input id="reverbSize" type="range" min="0.3" max="6" step="0.1" value="2"><output id="reverbSizeVal"></output></div>
+    </fieldset>
+    <fieldset>
+      <legend>출력</legend>
+      <div class="ctl"><label for="gain">볼륨</label><input id="gain" type="range" min="-12" max="12" step="0.5" value="0"><output id="gainVal"></output></div>
+      <label class="check"><input id="normalize" type="checkbox" checked> 피크 노멀라이즈 (−0.2 dBFS)</label>
+    </fieldset>
+    <p class="hint">슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 항상 44.1kHz 스테레오 MP3 128kbps입니다.</p>
+    <button id="run" class="run" disabled>변환하기</button>
+    <div class="progress"><div id="bar"></div></div>
+    <p id="status" class="status" role="status">파일을 선택하세요.</p>
+  </section>
+
+  <section id="result" class="panel result">
+    <h2>결과</h2>
+    <p class="stale-note">설정이 바뀌었습니다. 다시 변환하면 반영됩니다.</p>
+    <canvas id="outWave" class="wave out"></canvas>
+    <audio id="outAudio" controls></audio>
+    <p id="outMeta" class="meta"></p>
+    <a id="download" class="download" href="#">MP3 저장</a>
+  </section>
+</main>
+
+<footer class="band foot">
+  <p>MP3 인코딩: <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL). 본인이 권리를 가진 음원의 창작 편집 용도로 만든 도구입니다.</p>
+</footer>
+<script src="js/app.js"></script>
+</body>
+</html>
