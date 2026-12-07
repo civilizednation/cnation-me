@@ -60,9 +60,56 @@ for (const [id, , fmt] of PARAMS) {
   const el = $(id), out = $(id + 'Val');
   const show = () => (out.textContent = fmt(el.value));
   el.addEventListener('input', () => { show(); markStale(); save(); if (activePreset) customized(); });
-  el.addEventListener('dblclick', () => { el.value = PARAMS.find((p) => p[0] === id)[1]; show(); markStale(); save(); });
+  el.addEventListener('dblclick', () => { el.value = PARAMS.find((p) => p[0] === id)[1]; el.dispatchEvent(new Event('input')); });
+  addSteppers(el, out.parentNode.querySelector('label').textContent);
   show();
 }
+
+/* 슬라이더 양옆 −/+ 버튼: 한 칸(step)씩 미세 조정, 길게 누르면 연속 */
+function addSteppers(el, name) {
+  const wrap = document.createElement('div');
+  wrap.className = 'sl';
+  el.replaceWith(wrap);
+  const mk = (dir) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'step';
+    b.textContent = dir < 0 ? '−' : '+';
+    b.setAttribute('aria-label', `${name} ${dir < 0 ? '한 칸 내리기' : '한 칸 올리기'}`);
+    let delay = 0, timer = 0;
+    const nudge = () => {
+      const step = parseFloat(el.step) || 1, min = parseFloat(el.min), max = parseFloat(el.max);
+      const prec = (String(el.step).split('.')[1] || '').length;
+      const v = Math.min(max, Math.max(min, parseFloat(el.value) + dir * step));
+      if (v === parseFloat(el.value)) return stop();
+      el.value = v.toFixed(prec);
+      el.dispatchEvent(new Event('input'));
+    };
+    const stop = () => { clearTimeout(delay); clearInterval(timer); delay = timer = 0; };
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      b.setPointerCapture?.(e.pointerId);
+      nudge();
+      delay = setTimeout(() => { timer = setInterval(nudge, 70); }, 420);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => b.addEventListener(t, stop));
+    b.addEventListener('click', (e) => { if (e.detail === 0) nudge(); }); // 키보드(Enter/Space)
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    return b;
+  };
+  wrap.append(mk(-1), el, mk(1));
+}
+
+/* 도움말 토글 */
+document.querySelectorAll('.help').forEach((b) => {
+  const tip = $(b.getAttribute('aria-controls'));
+  b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    tip.hidden = !open;
+  });
+});
 function values() {
   const o = {};
   for (const [id] of PARAMS) o[id] = parseFloat($(id).value);

@@ -59,7 +59,19 @@
     <fieldset>
       <legend>출력</legend>
       <div class="ctl"><label for="gain">볼륨</label><input id="gain" type="range" min="-12" max="12" step="0.5" value="0"><output id="gainVal"></output></div>
-      <label class="check"><input id="normalize" type="checkbox" checked> 피크 노멀라이즈 (−0.2 dBFS)</label>
+      <div class="check-row">
+        <label class="check"><input id="normalize" type="checkbox" checked> 피크 노멀라이즈 (−0.2 dBFS)</label>
+        <button type="button" class="help" aria-label="피크 노멀라이즈 설명" aria-expanded="false" aria-controls="normTip">?</button>
+      </div>
+      <div id="normTip" class="tip" hidden>
+        <p><strong>피크 노멀라이즈란?</strong> 변환된 소리에서 가장 큰 순간(피크)을 찾아, 그 지점이 −0.2 dBFS(디지털 최대치 바로 아래)가 되도록 <b>곡 전체 볼륨을 같은 비율로</b> 올리거나 내립니다.</p>
+        <ul>
+          <li>작게 녹음된 파일은 찌그러짐 없이 낼 수 있는 최대 크기까지 커집니다.</li>
+          <li>EQ나 리버브로 소리가 너무 커져 넘친 파일은 찌그러지지 않도록 낮춰 줍니다.</li>
+          <li>컴프레서와 달리 큰 소리·작은 소리의 차이와 음색은 그대로입니다.</li>
+        </ul>
+        <p>끄면 볼륨 슬라이더 값만 적용됩니다. 다만 최대치를 넘는 경우에는 찌그러짐(클리핑)을 막기 위해 자동으로 낮춥니다. 귀로 느끼는 크기(라우드니스)를 맞추는 기능은 아니어서 곡마다 체감 크기는 다를 수 있습니다.</p>
+      </div>
       <div class="ctl seg-row"><span class="lbl" id="kbpsLbl">MP3 음질</span>
         <div class="seg" role="radiogroup" aria-labelledby="kbpsLbl">
           <label><input type="radio" name="kbps" value="64"><span>64k</span></label>
@@ -70,7 +82,7 @@
       </div>
       <p class="hint kbps-hint">64k 음성·미리듣기용 · 128k 일반 공유용 · 192k 고음질 · 256k 최고 음질 (파일이 커집니다)</p>
     </fieldset>
-    <p class="hint">슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 44.1kHz 스테레오 MP3이며, 변환 뒤 음질만 바꾸면 바로 다시 인코딩합니다.</p>
+    <p class="hint">−/+ 버튼은 한 칸씩 바꾸고, 길게 누르면 연속으로 바뀝니다. 슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 44.1kHz 스테레오 MP3이며, 변환 뒤 음질만 바꾸면 바로 다시 인코딩합니다.</p>
     <button id="run" class="run" disabled>변환하기</button>
     <div class="progress"><div id="bar"></div></div>
     <p id="status" class="status" role="status">파일을 선택하세요.</p>
