@@ -100,8 +100,15 @@
 
 <footer class="band foot">
   <p>MP3 인코딩: <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL). 본인이 권리를 가진 음원의 창작 편집 용도로 만든 도구입니다.</p>
-  <p class="ver"><span id="appVersion"></span> <button type="button" id="revBtn" class="rev-btn" aria-expanded="false" aria-controls="revHistory">(rev. history)</button></p>
-  <div id="revHistory" class="revs" hidden></div>
+  <p class="ver"><span id="appVersion"></span> <button type="button" id="revBtn" class="rev-btn" aria-haspopup="dialog" aria-controls="revDialog">(rev. history)</button></p>
+  <dialog id="revDialog" class="rev-dialog" aria-labelledby="revTitle">
+    <header class="rev-head">
+      <h2 id="revTitle">변경 이력</h2>
+      <button type="button" id="revClose" class="rev-x" aria-label="닫기">×</button>
+    </header>
+    <div id="revHistory" class="rev-body"></div>
+    <footer class="rev-foot"><button type="button" id="revClose2" class="rev-close">닫기</button></footer>
+  </dialog>
 </footer>
 <script src="js/version.js"></script>
 <script src="js/app.js"></script>

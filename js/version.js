@@ -24,17 +24,25 @@ const HISTORY = [
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const cur = HISTORY[0];
 const btn = document.getElementById('revBtn');
-const box = document.getElementById('revHistory');
+const dlg = document.getElementById('revDialog');
 document.getElementById('appVersion').textContent = 'version ' + cur.version;
-box.innerHTML = '<h2>변경 이력</h2>' + HISTORY.map((h) => `
+document.getElementById('revHistory').innerHTML = HISTORY.map((h) => `
   <section class="rev">
     <h3>v${esc(h.version)} <time datetime="${esc(h.date)}">${esc(h.date)}</time></h3>
     <ul>${h.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
   </section>`).join('');
-btn.addEventListener('click', () => {
-  const open = btn.getAttribute('aria-expanded') !== 'true';
-  btn.setAttribute('aria-expanded', String(open));
-  box.hidden = !open;
-  if (open) box.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
-});
+
+const open = () => {
+  document.documentElement.classList.add('modal-open');
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  dlg.querySelector('.rev-body').scrollTop = 0;
+};
+const close = () => { if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); onClose(); } };
+const onClose = () => { document.documentElement.classList.remove('modal-open'); btn.focus(); };
+btn.addEventListener('click', open);
+document.getElementById('revClose').addEventListener('click', close);
+document.getElementById('revClose2').addEventListener('click', close);
+dlg.addEventListener('close', onClose);
+// 창 바깥(어두운 배경)을 눌러도 닫힘
+dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
 }
