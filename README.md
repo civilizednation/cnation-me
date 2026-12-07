@@ -22,6 +22,7 @@ MP3/WAV 파일에 피치, 템포, EQ, 리버브, 스테레오 폭을 적용하�
 index.html        화면
 style.css         스타일 (라이트/다크 모드)
 js/app.js         파일 읽기, Web Audio 이펙트 렌더링, UI
+js/version.js      앱 버전과 변경 이력 (새 버전은 HISTORY 맨 위에 추가)
 js/worker.js      피치·템포(WSOLA)와 MP3 인코딩 (Web Worker)
 icons/, favicon.ico, manifest.webmanifest  앱 아이콘
 vendor/lame.min.js  lamejs 1.2.1 MP3 인코더 (LGPL, vendor/LAMEJS-LICENSE)
