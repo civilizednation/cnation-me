@@ -3,6 +3,10 @@ const SR = 44100;       // 출력 샘플레이트 (MP3 표준)
 const BITRATES = [64, 128, 192, 256]; // 선택 가능한 MP3 비트레이트(kbps)
 
 const $ = (id) => document.getElementById(id);
+
+/* 앱을 새로 열 때마다 처음 상태로 시작: 예전 버전이 저장해 둔 값도 지움 */
+const OLD_KEYS = ['afx-params', 'afx-preset', 'afx-cart', 'afx-seq', 'afx-liked', 'afx-region', 'afx-fkbps'];
+try { OLD_KEYS.forEach((k) => localStorage.removeItem(k)); } catch {}
 const PARAMS = [
   // id, 기본값, 표시 함수
   ['pitch', 0, (v) => (v > 0 ? '+' : '') + v + ' 반음'],
@@ -38,7 +42,7 @@ const PRESETS = [
   ['keydown', '키 낮추기 (−2)', '키 · 속도', '노래 연습용. 속도는 그대로 두고 키만 두 반음 낮춥니다.', { pitch: -2 }],
   ['keyup', '키 올리기 (+2)', '키 · 속도', '속도는 그대로 두고 키만 두 반음 올립니다.', { pitch: 2 }],
   ['practice', '연습용 느리게', '키 · 속도', '키는 그대로 두고 75% 속도로 느리게 합니다. 어려운 구간을 따라 치거나 부를 때 좋습니다.', { tempo: 75 }],
-  ['reset', '초기화', '', '모든 값을 기본값으로 되돌립니다.', {}],
+  ['reset', '값 초기화', '', '모든 조절 값을 기본값으로 되돌립니다.', {}],
 ];
 const PRESET_GROUPS = ['톤', '공간', '스타일', '키 · 속도'];
 
@@ -125,14 +129,7 @@ function setValues(v) {
   markStale(); save();
 }
 function kbps() { const r = document.querySelector('input[name=kbps]:checked'); return r ? +r.value : 128; }
-function save() { try { localStorage.setItem('afx-params', JSON.stringify(values())); } catch {} }
-try {
-  const saved = JSON.parse(localStorage.getItem('afx-params') || 'null');
-  if (saved) {
-    setValues(saved); $('normalize').checked = saved.normalize !== false;
-    if (BITRATES.includes(saved.kbps)) document.querySelector(`input[name=kbps][value="${saved.kbps}"]`).checked = true;
-  }
-} catch {}
+function save() {} // 설정은 실행 중에만 유지 (다시 열면 초기 상태)
 $('normalize').addEventListener('change', () => { markStale(); save(); });
 
 /* ---------- 프리셋 ---------- */
@@ -150,7 +147,6 @@ function showPreset(id) {
   const d = $('presetDesc');
   if (p && id !== 'reset') { d.innerHTML = `<strong>${esc(p[1])}</strong> ${esc(p[3])}`; d.hidden = false; }
   else { d.hidden = true; }
-  try { localStorage.setItem('afx-preset', id || ''); } catch {}
 }
 $('presetList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-preset]');
@@ -159,7 +155,7 @@ $('presetList').addEventListener('click', (e) => {
   setValues(p[4]);
   showPreset(p[0]);
 });
-try { const ap = localStorage.getItem('afx-preset'); if (ap) showPreset(ap); } catch {}
+
 
 let presetDirty = false;
 function customized() {
@@ -390,6 +386,18 @@ function impulse(ctx, seconds) {
     }
   }
   return ir;
+}
+
+/* ---------- 전체 초기화: 두 번 눌러 확인 후 처음 상태로 다시 시작 ---------- */
+{
+  const b = $('resetAll');
+  let armT = 0;
+  b.addEventListener('click', () => {
+    if (b.dataset.armed) { location.reload(); return; }
+    b.dataset.armed = '1'; b.textContent = '정말 초기화?';
+    clearTimeout(armT);
+    armT = setTimeout(() => { delete b.dataset.armed; b.textContent = '↺ 초기화'; }, 3000);
+  });
 }
 
 /* ---------- 비교 기능(compare.js)에 공개하는 API ---------- */

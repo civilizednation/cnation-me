@@ -4,10 +4,9 @@ const ME = window.ME;
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MAX_CART = 8, MAX_FINAL = 5, LENS = [5, 10, 15, 20];
-const store = {
-  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
-};
+// 비교함 · 구간 · 선택은 실행 중에만 유지 (앱을 다시 열면 초기 상태)
+const mem = new Map();
+const store = { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => mem.set(k, v) };
 
 /* ---------- 상태 ---------- */
 let cart = store.get('afx-cart', []).filter((x) => x && x.id && x.v).slice(0, MAX_CART);

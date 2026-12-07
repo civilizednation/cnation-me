@@ -223,3 +223,8 @@ body.has-dock{padding-bottom:84px}
 .zipbox{margin-top:14px;padding:14px;border-radius:12px;background:var(--acc);color:var(--accInk)}
 .zipbox .download.zipdl{display:flex;background:var(--accInk);color:#ffe600;min-height:52px;font-size:16px;text-align:center;padding:0 12px}
 .zipbox .meta{color:var(--accInk);opacity:.8;margin:8px 0 0}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
+.title-row h1{margin:0;font-size:clamp(22px,5.6vw,44px);white-space:nowrap}
+.title-row+.lede{margin-top:8px}
+.reset-all{flex:none;width:8em;margin-left:auto;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.reset-all[data-armed]{background:#e0245e;border-color:#e0245e;color:#fff}
