@@ -21,7 +21,7 @@ MP3/WAV 파일에 피치, 템포, EQ, 리버브, 스테레오 폭을 적용하�
 1. **구간 정하기** — 원본 파형의 노란 상자를 끌어 5~20초 비교 구간을 정합니다.
 2. **비교함에 담기** — 프리셋이나 값을 정하고 "비교함에 담기" (최대 8개).
 3. **비교 듣기** — 원본과 담은 조건들을 같은 구간으로 차례로 듣거나, 카드를 눌러 같은 위치에서 바로 바꿔 듣습니다. 음량 맞춰 듣기로 공정하게 비교합니다.
-4. **최종 변환** — ♥로 고른 조건(최대 5개)만 곡 전체로 변환해 저장합니다.
+4. **최종 변환** — ♥로 고른 조건(최대 5개)만 곡 전체로 변환해 저장합니다. 2곡 이상이면 ZIP 하나로 받을 수 있습니다(변환설정.txt 포함).
 
 ## 구조
 ```
@@ -32,6 +32,7 @@ js/version.js      앱 버전과 변경 이력 (새 버전은 HISTORY 맨 위에
 js/compare.js      비교 기능 (구간 · 비교함 · 비교 재생 · 최종 변환)
 js/worker.js      피치·템포(WSOLA)와 MP3 인코딩 (Web Worker)
 icons/, favicon.ico, manifest.webmanifest  앱 아이콘
+vendor/jszip.min.js JSZip 3.10.1 ZIP 생성 (MIT, vendor/JSZIP-LICENSE.md)
 vendor/lame.min.js  lamejs 1.2.1 MP3 인코더 (LGPL, vendor/LAMEJS-LICENSE)
 ```
 

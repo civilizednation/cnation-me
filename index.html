@@ -167,7 +167,7 @@
 
   <section id="finalPanel" class="panel final">
     <h2>최종 변환</h2>
-    <p class="hint">♥로 고른 조건(최대 5개)으로 곡 전체를 변환합니다.</p>
+    <p class="hint">♥로 고른 조건(최대 5개)으로 곡 전체를 변환합니다. 2개 이상이면 ZIP 파일 하나로도 받을 수 있습니다.</p>
     <p id="finalSel" class="final-sel"></p>
     <div class="ctl seg-row"><span class="lbl" id="fkbpsLbl">MP3 음질</span>
       <div class="seg" role="radiogroup" aria-labelledby="fkbpsLbl">
@@ -180,6 +180,7 @@
     <button type="button" id="finalBtn" class="run" disabled>선택한 조건으로 변환</button>
     <div class="progress"><div id="fbar"></div></div>
     <p id="fStatus" class="status" role="status"></p>
+    <div id="zipBox" class="zipbox" hidden></div>
     <div id="finalList" class="final-list"></div>
   </section>
 </main>
@@ -188,7 +189,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <footer class="band foot">
-  <p>MP3 인코딩: <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL). 본인이 권리를 가진 음원의 창작 편집 용도로 만든 도구입니다.</p>
+  <p>MP3 인코딩: <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL), ZIP: <a href="https://github.com/Stuk/jszip">JSZip</a> (MIT). 본인이 권리를 가진 음원의 창작 편집 용도로 만든 도구입니다.</p>
   <p class="ver"><span id="appVersion"></span> <button type="button" id="revBtn" class="rev-btn" aria-haspopup="dialog" aria-controls="revDialog">(rev. history)</button></p>
   <dialog id="revDialog" class="rev-dialog" aria-labelledby="revTitle">
     <header class="rev-head">
@@ -201,6 +202,7 @@
 </footer>
 <script src="js/version.js"></script>
 <script src="js/app.js"></script>
+<script src="vendor/jszip.min.js"></script>
 <script src="js/compare.js"></script>
 </body>
 </html>

@@ -220,3 +220,6 @@ body.has-dock{padding-bottom:84px}
 
 @media(max-width:900px){.cmp{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.addcart.pop{animation:none}.toast{transition:none}}
+.zipbox{margin-top:14px;padding:14px;border-radius:12px;background:var(--acc);color:var(--accInk)}
+.zipbox .download.zipdl{display:flex;background:var(--accInk);color:#ffe600;min-height:52px;font-size:16px;text-align:center;padding:0 12px}
+.zipbox .meta{color:var(--accInk);opacity:.8;margin:8px 0 0}

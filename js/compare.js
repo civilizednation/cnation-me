@@ -411,6 +411,8 @@ async function runFinal() {
   const rate = fkbps(), src = ME.source();
   urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
   $('finalList').innerHTML = '';
+  $('zipBox').hidden = true; $('zipBox').innerHTML = '';
+  const outs = [];
   const t0 = performance.now();
   try {
     for (let i = 0; i < sel.length; i++) {
@@ -428,7 +430,9 @@ async function runFinal() {
       const blob = await ME.encodeMp3(chans, rate, onProg);
       const url = URL.createObjectURL(blob); urls.push(url);
       const safe = it.name.replace(/[\\/:*?"<>|\s]+/g, '') || 'edit';
-      const fname = `${src.name}_${safe}_${rate}k.mp3`;
+      let fname = `${src.name}_${safe}_${rate}k.mp3`;
+      for (let k = 2; outs.some((o) => o.fname === fname); k++) fname = `${src.name}_${safe}_${k}_${rate}k.mp3`;
+      outs.push({ fname, blob, it });
       $('finalList').insertAdjacentHTML('beforeend', `
         <article class="fcard">
           <p class="fname"><b>${esc(it.name)}</b><span>${esc(ME.summary(it.v))}</span></p>
@@ -437,8 +441,10 @@ async function runFinal() {
           <a class="download" href="${url}" download="${esc(fname)}">MP3 저장</a>
         </article>`);
     }
+    if (outs.length > 1) await makeZip(outs, src.name, rate);
     $('fbar').style.width = '100%';
-    $('fStatus').textContent = `${sel.length}개 변환 완료 (${((performance.now() - t0) / 1000).toFixed(1)}초). 각각 미리 듣고 저장하세요.`;
+    $('fStatus').textContent = `${sel.length}개 변환 완료 (${((performance.now() - t0) / 1000).toFixed(1)}초). ` +
+      (outs.length > 1 ? 'ZIP으로 한 번에 받거나 각각 미리 듣고 저장하세요.' : '미리 듣고 저장하세요.');
   } catch (err) {
     console.error(err);
     $('fStatus').textContent = '변환 중 오류: ' + err.message;
@@ -447,6 +453,30 @@ async function runFinal() {
   }
 }
 $('finalBtn').addEventListener('click', runFinal);
+
+/* 여러 곡을 ZIP 하나로 묶기 (MP3는 이미 압축돼 있어 다시 압축하지 않고 담기만 함) */
+async function makeZip(outs, srcName, rate) {
+  if (!window.JSZip) return;
+  $('fStatus').textContent = `ZIP으로 묶는 중… (${outs.length}개)`;
+  const zip = new JSZip();
+  const now = new Date();
+  const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const info = [
+    'cnation Music Editor 변환 설정', '',
+    `원본: ${srcName}`, `MP3 음질: ${rate}kbps`, `변환 날짜: ${stamp}`, '',
+    ...outs.map((o, i) => `${i + 1}. ${o.fname}\n   조건: ${o.it.name}\n   설정: ${ME.summary(o.it.v)}`),
+    '',
+  ].join('\n');
+  for (const o of outs) zip.file(o.fname, o.blob, { binary: true });
+  zip.file('변환설정.txt', '\ufeff' + info);
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
+  const url = URL.createObjectURL(blob); urls.push(url);
+  const zname = `${srcName}_변환_${outs.length}곡_${rate}k.zip`;
+  $('zipBox').innerHTML = `
+    <a class="download zipdl" href="${url}" download="${esc(zname)}">📦 ${outs.length}곡 모두 ZIP으로 저장 · ${(blob.size / 1048576).toFixed(1)} MB</a>
+    <p class="meta">${esc(zname)} — 각 조건의 MP3 ${outs.length}개와 변환 설정을 적은 ‘변환설정.txt’가 들어 있습니다.</p>`;
+  $('zipBox').hidden = false;
+}
 
 /* ---------- 파일을 새로 불러왔을 때 ---------- */
 document.addEventListener('me:loaded', () => {
