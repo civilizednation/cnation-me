@@ -292,6 +292,7 @@ async function run() {
     status(`완료 (${((performance.now() - t0) / 1000).toFixed(1)}초). 미리 듣고 저장하세요.`);
     $('result').classList.add('ready'); $('result').classList.remove('stale');
     waves.out = rendered; drawWave($('outWave'), rendered);
+    if (window.innerWidth < 1000) $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   } catch (err) {
     console.error(err);
     status('처리 중 오류: ' + err.message, true);

@@ -18,7 +18,7 @@
 <body>
 <header class="band top">
   <h1>cnation Music Editor</h1>
-  <p class="lede">직접 만든 녹음이나 데모를 브라우저에서 바로 다듬습니다. 여러 조건을 비교함에 담아 같은 구간으로 비교해 듣고, 마음에 드는 조건으로만 변환하세요. 파일은 서버로 올라가지 않고 이 기기 안에서만 처리됩니다.</p>
+  <p class="lede">직접 만든 녹음이나 데모를 브라우저에서 바로 다듬습니다. 효과를 정해 곡 전체를 바로 변환하거나, 여러 조건을 비교함에 담아 같은 구간으로 비교해 듣고 마음에 드는 조건으로만 변환하세요. 파일은 서버로 올라가지 않고 이 기기 안에서만 처리됩니다.</p>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="화면">
@@ -38,7 +38,7 @@
       <div id="region" class="region" hidden aria-hidden="true"></div>
     </div>
     <div class="segctl">
-      <p class="seg-title"><b>비교 구간</b> <span id="segText"></span></p>
+      <p class="seg-title"><b>비교 구간</b> <span id="segText"></span> <small>(비교 기능에서만 사용)</small></p>
       <p class="hint seg-hint">파형의 노란 상자를 끌거나 원하는 위치를 눌러 비교할 구간을 정하세요. 후렴처럼 차이가 잘 드러나는 곳이 좋습니다.</p>
       <div class="seg seg4" role="radiogroup" aria-label="구간 길이">
         <label><input type="radio" name="seglen" value="5"><span>5초</span></label>
@@ -107,11 +107,18 @@
       <p class="hint kbps-hint">64k 음성·미리듣기용 · 128k 일반 공유용 · 192k 고음질 · 256k 최고 음질 (파일이 커집니다)</p>
     </fieldset>
     <p class="hint">−/+ 버튼은 한 칸씩 바꾸고, 길게 누르면 연속으로 바뀝니다. 슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 44.1kHz 스테레오 MP3이며, 변환 뒤 음질만 바꾸면 바로 다시 인코딩합니다.</p>
-    <button type="button" id="addCart" class="addcart">🧺 지금 설정을 비교함에 담기</button>
-    <p class="hint">프리셋을 고르거나 값을 조절한 뒤 담으세요. 최대 8개까지 담아 비교 탭에서 같은 구간으로 들어 볼 수 있습니다.</p>
-    <button id="run" class="run ghostrun" disabled>현재 설정으로 바로 전체 변환</button>
-    <div class="progress"><div id="bar"></div></div>
-    <p id="status" class="status" role="status">파일을 선택하세요.</p>
+    <div class="action direct">
+      <p class="action-title"><span class="anum">1</span> 바로 변환</p>
+      <p class="hint">구간 비교 없이, 지금 설정한 효과를 곡 전체에 적용해 MP3로 저장합니다.</p>
+      <button id="run" class="run" disabled>현재 설정으로 곡 전체 변환</button>
+      <div class="progress"><div id="bar"></div></div>
+      <p id="status" class="status" role="status">파일을 선택하세요.</p>
+    </div>
+    <div class="action">
+      <p class="action-title"><span class="anum">2</span> 여러 조건 비교해서 고르기</p>
+      <p class="hint">프리셋이나 값을 정해 비교함에 담고(최대 8개), 비교 탭에서 같은 구간으로 들어 본 뒤 마음에 드는 조건만 변환합니다.</p>
+      <button type="button" id="addCart" class="addcart">🧺 지금 설정을 비교함에 담기</button>
+    </div>
   </section>
 
   <section id="result" class="panel result">
