@@ -125,6 +125,10 @@ html.modal-open{overflow:hidden}
 .tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;max-width:1320px;margin:0 auto;padding:10px max(4vw,16px);background:var(--bg)}
 .tabs button{flex:1 1 0;max-width:220px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab-add{flex:0 0 auto!important;max-width:none!important;padding:0 14px;background:var(--acc)!important;color:var(--accInk);border-color:var(--acc)!important;white-space:nowrap}
+.tab-add:active{transform:scale(.96)}
+.tab-add.pop,.badge.pop{animation:pop .35s ease}
+body[data-tab=cmp] .tab-add{display:none}
 .badge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--acc);color:var(--accInk);font-size:13px;font-variant-numeric:tabular-nums}
 
 .wavebox{position:relative;margin:14px 0 10px;touch-action:pan-y;cursor:pointer;display:none}

@@ -208,7 +208,7 @@ $('segPlay').addEventListener('click', () => {
 
 /* ---------- 비교함 ---------- */
 const sameV = (a, b) => ['pitch', 'tempo', 'low', 'mid', 'high', 'width', 'reverbMix', 'reverbSize', 'gain', 'normalize'].every((k) => a[k] === b[k]);
-$('addCart').addEventListener('click', () => {
+function addToCart() {
   if (cart.length >= MAX_CART) return toast(`비교함은 최대 ${MAX_CART}개까지 담을 수 있습니다.`);
   const v = ME.values(); delete v.kbps;
   const dup = cart.find((x) => sameV(x.v, v));
@@ -218,8 +218,10 @@ $('addCart').addEventListener('click', () => {
   cart.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, presetId: lb?.presetId || null, v });
   saveCart(); renderCards(); updateDock(); markStale();
   toast(`‘${name}’을(를) 담았습니다 (${cart.length}/${MAX_CART})`);
-  const b = $('addCart'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-});
+  for (const b of [$('addCart'), $('addCartTop'), $('cartCount')]) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+}
+$('addCart').addEventListener('click', addToCart);
+$('addCartTop').addEventListener('click', addToCart);
 
 function itemKey(item) { return regionKey() + '|' + JSON.stringify(item.v); }
 function entries() {
