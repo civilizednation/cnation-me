@@ -18,17 +18,41 @@
 <body>
 <header class="band top">
   <h1>cnation Music Editor</h1>
-  <p class="lede">직접 만든 녹음이나 데모를 브라우저에서 바로 다듬습니다. 파일은 서버로 올라가지 않고 이 기기 안에서만 처리됩니다.</p>
+  <p class="lede">직접 만든 녹음이나 데모를 브라우저에서 바로 다듬습니다. 여러 조건을 비교함에 담아 같은 구간으로 비교해 듣고, 마음에 드는 조건으로만 변환하세요. 파일은 서버로 올라가지 않고 이 기기 안에서만 처리됩니다.</p>
 </header>
 
-<main class="band grid">
+<nav class="tabs" role="tablist" aria-label="화면">
+  <button type="button" role="tab" id="tabEdit" aria-selected="true" aria-controls="editView">편집</button>
+  <button type="button" role="tab" id="tabCmp" aria-selected="false" aria-controls="cmpView">비교 <span id="cartCount" class="badge">0</span></button>
+</nav>
+
+<main id="editView" class="band grid" role="tabpanel" aria-labelledby="tabEdit">
   <section class="panel src">
     <label id="drop" class="drop" for="file">
       <input id="file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav">
       <span class="drop-empty"><strong>MP3 · WAV 파일을 끌어다 놓거나 눌러서 선택</strong><small>본인 저작물이나 사용 권리가 있는 음원만 사용하세요.</small></span>
       <span class="drop-full"><strong id="fileName"></strong><small id="fileMeta"></small><small class="change">다른 파일 선택</small></span>
     </label>
-    <canvas id="srcWave" class="wave"></canvas>
+    <div id="waveBox" class="wavebox">
+      <canvas id="srcWave" class="wave"></canvas>
+      <div id="region" class="region" hidden aria-hidden="true"></div>
+    </div>
+    <div class="segctl">
+      <p class="seg-title"><b>비교 구간</b> <span id="segText"></span></p>
+      <p class="hint seg-hint">파형의 노란 상자를 끌거나 원하는 위치를 눌러 비교할 구간을 정하세요. 후렴처럼 차이가 잘 드러나는 곳이 좋습니다.</p>
+      <div class="seg seg4" role="radiogroup" aria-label="구간 길이">
+        <label><input type="radio" name="seglen" value="5"><span>5초</span></label>
+        <label><input type="radio" name="seglen" value="10" checked><span>10초</span></label>
+        <label><input type="radio" name="seglen" value="15"><span>15초</span></label>
+        <label><input type="radio" name="seglen" value="20"><span>20초</span></label>
+      </div>
+      <div class="seg-row2">
+        <button type="button" id="segBack" class="step wide" aria-label="구간 1초 앞으로">−1초</button>
+        <button type="button" id="segPlay" class="segplay">▶ 구간 듣기</button>
+        <button type="button" id="segFwd" class="step wide" aria-label="구간 1초 뒤로">+1초</button>
+      </div>
+    </div>
+    <p class="sub-title">원본 전체 듣기</p>
     <audio id="srcAudio" controls></audio>
 
     <div class="presets" aria-label="프리셋">
@@ -83,7 +107,9 @@
       <p class="hint kbps-hint">64k 음성·미리듣기용 · 128k 일반 공유용 · 192k 고음질 · 256k 최고 음질 (파일이 커집니다)</p>
     </fieldset>
     <p class="hint">−/+ 버튼은 한 칸씩 바꾸고, 길게 누르면 연속으로 바뀝니다. 슬라이더를 더블클릭하면 기본값으로 돌아갑니다. 출력은 44.1kHz 스테레오 MP3이며, 변환 뒤 음질만 바꾸면 바로 다시 인코딩합니다.</p>
-    <button id="run" class="run" disabled>변환하기</button>
+    <button type="button" id="addCart" class="addcart">🧺 지금 설정을 비교함에 담기</button>
+    <p class="hint">프리셋을 고르거나 값을 조절한 뒤 담으세요. 최대 8개까지 담아 비교 탭에서 같은 구간으로 들어 볼 수 있습니다.</p>
+    <button id="run" class="run ghostrun" disabled>현재 설정으로 바로 전체 변환</button>
     <div class="progress"><div id="bar"></div></div>
     <p id="status" class="status" role="status">파일을 선택하세요.</p>
   </section>
@@ -97,6 +123,61 @@
     <a id="download" class="download" href="#">MP3 저장</a>
   </section>
 </main>
+
+<main id="cmpView" class="band cmp" role="tabpanel" aria-labelledby="tabCmp" hidden>
+  <section class="panel cmp-play">
+    <div class="cmp-top">
+      <h2>비교 듣기</h2>
+      <p id="cmpRange" class="meta">편집 탭에서 음악 파일을 불러오세요.</p>
+    </div>
+    <div id="player" class="player">
+      <p class="now-label">지금 재생</p>
+      <p class="now-line"><span id="nowTag" class="now-tag"></span><span id="nowName" class="now-name">비교 준비를 누르세요</span></p>
+      <p id="nowSum" class="now-sum"></p>
+      <div class="pbar"><div id="nowBar"></div></div>
+      <div class="pctl">
+        <button type="button" id="prevBtn" class="pbtn" aria-label="이전 조건">⏮</button>
+        <button type="button" id="playBtn" class="pbtn play">▶ 재생</button>
+        <button type="button" id="nextBtn" class="pbtn" aria-label="다음 조건">⏭</button>
+      </div>
+    </div>
+    <div class="opts">
+      <label class="check"><input type="checkbox" id="autoCycle" checked> 자동 순회 (원본 → A → B … 차례로 반복)</label>
+      <label class="check"><input type="checkbox" id="loudMatch" checked> 음량 맞춰 듣기</label>
+    </div>
+    <p class="hint">카드를 누르면 같은 위치에서 바로 그 조건으로 바뀝니다. 음량 맞춰 듣기는 조건마다 체감 크기를 같게 맞춰 공정하게 비교하는 기능으로, 최종 파일에는 영향이 없습니다. 소리가 나지 않으면 iPhone 무음 모드를 꺼 주세요.</p>
+    <button type="button" id="prepBtn" class="run">비교 준비</button>
+    <div class="progress"><div id="cmpBar"></div></div>
+    <p id="cmpStatus" class="status" role="status"></p>
+  </section>
+
+  <section class="panel cmp-cards">
+    <div class="cards-head"><h2>비교함</h2><button type="button" id="clearCart" class="textbtn">비교함 비우기</button></div>
+    <p id="cartEmpty" class="empty">비교함이 비어 있습니다. 편집 탭에서 프리셋이나 값을 정한 뒤 “비교함에 담기”를 누르세요.</p>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section id="finalPanel" class="panel final">
+    <h2>최종 변환</h2>
+    <p class="hint">♥로 고른 조건(최대 5개)으로 곡 전체를 변환합니다.</p>
+    <p id="finalSel" class="final-sel"></p>
+    <div class="ctl seg-row"><span class="lbl" id="fkbpsLbl">MP3 음질</span>
+      <div class="seg" role="radiogroup" aria-labelledby="fkbpsLbl">
+        <label><input type="radio" name="fkbps" value="64"><span>64k</span></label>
+        <label><input type="radio" name="fkbps" value="128" checked><span>128k</span></label>
+        <label><input type="radio" name="fkbps" value="192"><span>192k</span></label>
+        <label><input type="radio" name="fkbps" value="256"><span>256k</span></label>
+      </div>
+    </div>
+    <button type="button" id="finalBtn" class="run" disabled>선택한 조건으로 변환</button>
+    <div class="progress"><div id="fbar"></div></div>
+    <p id="fStatus" class="status" role="status"></p>
+    <div id="finalList" class="final-list"></div>
+  </section>
+</main>
+
+<div id="dock" class="dock" hidden><span id="dockText"></span><button type="button" id="dockBtn"></button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <footer class="band foot">
   <p>MP3 인코딩: <a href="https://github.com/zhuker/lamejs">lamejs</a> (LGPL). 본인이 권리를 가진 음원의 창작 편집 용도로 만든 도구입니다.</p>
@@ -112,5 +193,6 @@
 </footer>
 <script src="js/version.js"></script>
 <script src="js/app.js"></script>
+<script src="js/compare.js"></script>
 </body>
 </html>

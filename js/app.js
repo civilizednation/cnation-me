@@ -144,6 +144,7 @@ $('presetList').innerHTML = PRESET_GROUPS.map((g) =>
 let activePreset = null;
 function showPreset(id) {
   activePreset = id;
+  presetDirty = false;
   const p = PRESETS.find((x) => x[0] === id);
   document.querySelectorAll('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === id && id !== 'reset')));
   const d = $('presetDesc');
@@ -160,7 +161,9 @@ $('presetList').addEventListener('click', (e) => {
 });
 try { const ap = localStorage.getItem('afx-preset'); if (ap) showPreset(ap); } catch {}
 
+let presetDirty = false;
 function customized() {
+  presetDirty = true;
   const d = $('presetDesc');
   if (!d.hidden && !d.querySelector('em')) d.insertAdjacentHTML('beforeend', ' <em>(값을 직접 바꿨습니다)</em>');
 }
@@ -184,7 +187,9 @@ async function load(file) {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const buf = await ctx.decodeAudioData(await file.arrayBuffer());
     ctx.close();
-    source = { buffer: buf, name: file.name.replace(/\.[^.]+$/, '') };
+    status('파일을 준비하는 중…');
+    const src44 = await toStereo44k(buf);
+    source = { buffer: buf, src44, duration: src44[0].length / SR, name: file.name.replace(/\.[^.]+$/, '') };
     if (srcUrl) URL.revokeObjectURL(srcUrl);
     srcUrl = URL.createObjectURL(file);
     $('srcAudio').src = srcUrl;
@@ -194,7 +199,8 @@ async function load(file) {
     $('result').classList.remove('ready', 'stale');
     waves.src = buf; drawWave($('srcWave'), buf);
     $('run').disabled = false;
-    status('준비됐습니다. 값을 조절한 뒤 “변환하기”를 누르세요.');
+    status('준비됐습니다. 조건을 비교함에 담거나 바로 전체 변환하세요.');
+    document.dispatchEvent(new CustomEvent('me:loaded'));
   } catch (err) {
     status('파일을 해석할 수 없습니다: ' + err.message, true);
   }
@@ -202,16 +208,65 @@ async function load(file) {
 
 /* ---------- 처리 파이프라인 ---------- */
 const worker = new Worker('js/worker.js');
-function work(msg, transfer) {
-  return new Promise((resolve, reject) => {
+let workQueue = Promise.resolve();
+function work(msg, transfer, onProg = progress) {
+  const job = () => new Promise((resolve, reject) => {
     worker.onmessage = (e) => {
       const d = e.data;
-      if (d.type === 'progress') progress(d.stage, d.value);
+      if (d.type === 'progress') onProg(d.stage, d.value);
       else if (d.type === 'error') reject(new Error(d.message));
       else resolve(d);
     };
     worker.postMessage(msg, transfer);
   });
+  const p = workQueue.then(job, job);
+  workQueue = p.catch(() => {});
+  return p;
+}
+
+/* 공통 처리: 피치·템포(Worker) → EQ·폭·리버브·볼륨. AudioBuffer를 돌려줌 */
+async function processChans(chans, v, onProg = progress) {
+  if (v.pitch !== 0 || v.tempo !== 100) {
+    const r = await work({ type: 'pitchTempo', channels: chans, semitones: v.pitch, tempo: v.tempo / 100 },
+      chans.map((c) => c.buffer), onProg);
+    chans = r.channels;
+  }
+  onProg('fx', 0);
+  return renderFx(chans, v);
+}
+/* 피크 노멀라이즈(켜져 있으면) 또는 클리핑 방지 */
+function normalizeChans(chans, normalize) {
+  let peak = 0;
+  for (const c of chans) for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
+  const target = 0.977; // -0.2 dBFS
+  if (peak > 0 && (normalize || peak > target)) {
+    const g = target / peak;
+    for (const c of chans) for (let i = 0; i < c.length; i++) c[i] *= g;
+  }
+}
+async function encodeMp3(chans, rate, onProg = progress) {
+  const copy = chans.map((c) => c.slice());
+  const { blob } = await work({ type: 'encode', channels: copy, sampleRate: SR, kbps: rate }, copy.map((c) => c.buffer), onProg);
+  return blob;
+}
+/* 비교용 짧은 구간 처리: 앞뒤 여유를 붙여 처리한 뒤 잘라냄 (템포에 따라 길이가 바뀜) */
+async function segment(v, start, len) {
+  const src = source.src44, n = src[0].length;
+  const pre = Math.min(start, 1), post = 0.6;
+  const s0 = Math.max(0, Math.round((start - pre) * SR)), e0 = Math.min(n, Math.round((start + len + post) * SR));
+  const t = v.tempo / 100;
+  const rendered = await processChans(src.map((c) => c.slice(s0, e0)), v, () => {});
+  const off = Math.round(((start - s0 / SR) / t) * SR), L = Math.round((len / t) * SR);
+  return fade([0, 1].map((c) => rendered.getChannelData(c).slice(off, off + L)));
+}
+function original(start, len) {
+  const s0 = Math.round(start * SR), L = Math.round(len * SR);
+  return fade(source.src44.map((c) => c.slice(s0, s0 + L)));
+}
+function fade(chans, ms = 15) {
+  const f = Math.min(Math.round((SR * ms) / 1000), chans[0].length >> 1);
+  for (const c of chans) for (let i = 0; i < f; i++) { const g = i / f; c[i] *= g; c[c.length - 1 - i] *= g; }
+  return chans;
 }
 
 $('run').addEventListener('click', run);
@@ -221,30 +276,14 @@ async function run() {
   const v = values();
   const t0 = performance.now();
   try {
-    // 1) 44.1kHz 스테레오로 맞추기
-    status('샘플레이트 변환 중…'); progress('prep', 0);
-    let chans = await toStereo44k(source.buffer);
+    // 1) 피치·템포 → 이펙트 (원본은 불러올 때 44.1kHz 스테레오로 준비해 둠)
+    progress('prep', 0);
+    const rendered = await processChans(source.src44.map((c) => c.slice()), v);
+    status('마무리 중…');
+    const chans = [rendered.getChannelData(0), rendered.getChannelData(1)];
 
-    // 2) 피치 / 템포 (Worker)
-    if (v.pitch !== 0 || v.tempo !== 100) {
-      const r = await work({ type: 'pitchTempo', channels: chans, semitones: v.pitch, tempo: v.tempo / 100 },
-        chans.map((c) => c.buffer));
-      chans = r.channels;
-    }
-
-    // 3) EQ · 스테레오 폭 · 리버브 · 게인 (OfflineAudioContext)
-    status('이펙트 렌더링 중…'); progress('fx', 0);
-    const rendered = await renderFx(chans, v);
-    chans = [rendered.getChannelData(0), rendered.getChannelData(1)];
-
-    // 4) 노멀라이즈 / 클리핑 방지
-    let peak = 0;
-    for (const c of chans) for (let i = 0; i < c.length; i++) { const a = Math.abs(c[i]); if (a > peak) peak = a; }
-    const target = 0.977; // -0.2 dBFS
-    if (peak > 0 && (v.normalize || peak > target)) {
-      const g = target / peak;
-      for (const c of chans) for (let i = 0; i < c.length; i++) c[i] *= g;
-    }
+    // 2) 노멀라이즈 / 클리핑 방지
+    normalizeChans(chans, v.normalize);
 
     // 5) MP3 인코딩 (Worker)
     last = { chans, rendered };
@@ -265,8 +304,7 @@ let last = null; // 마지막 렌더 결과 (음질만 바꿀 때 재사용)
 async function encode() {
   const rate = kbps();
   status(`MP3(${rate}kbps)로 인코딩 중…`);
-  const copy = last.chans.map((c) => c.slice());
-  const { blob } = await work({ type: 'encode', channels: copy, sampleRate: SR, kbps: rate }, copy.map((c) => c.buffer));
+  const blob = await encodeMp3(last.chans, rate);
   if (outUrl) URL.revokeObjectURL(outUrl);
   outUrl = URL.createObjectURL(blob);
   $('outAudio').src = outUrl;
@@ -353,6 +391,36 @@ function impulse(ctx, seconds) {
   return ir;
 }
 
+/* ---------- 비교 기능(compare.js)에 공개하는 API ---------- */
+function summary(v) {
+  const d = Object.fromEntries(PARAMS.map((p) => [p[0], p[1]]));
+  const out = [];
+  if (v.pitch !== d.pitch) out.push('피치 ' + PARAMS[0][2](v.pitch));
+  if (v.tempo !== d.tempo) out.push('템포 ' + v.tempo + '%');
+  if (v.low !== 0) out.push('저음 ' + db(v.low));
+  if (v.mid !== 0) out.push('중음 ' + db(v.mid));
+  if (v.high !== 0) out.push('고음 ' + db(v.high));
+  if (v.width !== 100) out.push('폭 ' + v.width + '%');
+  if (v.reverbMix > 0) out.push(`리버브 ${v.reverbMix}% (${(+v.reverbSize).toFixed(1)}초)`);
+  if (v.gain !== 0) out.push('볼륨 ' + db(v.gain));
+  if (!v.normalize) out.push('노멀라이즈 끔');
+  return out.length ? out.join(' · ') : '변경 없음 (원본과 같음)';
+}
+window.ME = {
+  SR, PRESETS, values, summary, segment, original, processChans, normalizeChans, encodeMp3, fmtTime,
+  source: () => source,
+  busy: () => busy,
+  label: () => {
+    const p = !presetDirty && activePreset && activePreset !== 'reset' ? PRESETS.find((x) => x[0] === activePreset) : null;
+    return p ? { name: p[1], presetId: p[0] } : null;
+  },
+  apply(item) {
+    setValues(item.v);
+    $('normalize').checked = item.v.normalize !== false; save();
+    if (item.presetId) showPreset(item.presetId); else { showPreset(null); }
+  },
+};
+
 /* ---------- UI 보조 ---------- */
 function status(msg, err) { const s = $('status'); s.textContent = msg; s.classList.toggle('err', !!err); }
 const STAGES = { prep: [0, 0.05], stretch: [0.05, 0.55], resample: [0.55, 0.6], fx: [0.6, 0.7], encode: [0.7, 1], done: [1, 1] };
@@ -360,6 +428,7 @@ function progress(stage, f) {
   const [a, b] = STAGES[stage] || [0, 1];
   $('bar').style.width = ((a + (b - a) * f) * 100).toFixed(1) + '%';
   if (stage === 'stretch') status(`피치·템포 처리 중… ${Math.round(f * 100)}%`);
+  if (stage === 'fx') status('이펙트 렌더링 중…');
   if (stage === 'encode') status(`MP3(${kbps()}kbps)로 인코딩 중… ${Math.round(f * 100)}%`);
 }
 function fmtTime(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
